@@ -1,0 +1,2212 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cotizaciones Formales</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel-soft: #eef3f8;
+      --line: #d9e1ea;
+      --text: #17202a;
+      --muted: #64748b;
+      --blue: #2357a6;
+      --blue-dark: #183d78;
+      --green: #20885a;
+      --amber: #b7791f;
+      --danger: #b42318;
+      --shadow: 0 12px 30px rgba(20, 35, 60, .08);
+      --radius: 8px;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #10233f;
+      color: #f8fafc;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 6px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.14);
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 7px;
+      background: #ffffff;
+      color: #10233f;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand strong {
+      display: block;
+      font-size: 15px;
+      line-height: 1.2;
+    }
+
+    .brand span {
+      color: #b8c7da;
+      font-size: 12px;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      width: 100%;
+      height: 40px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: #dce8f7;
+      text-align: left;
+      padding: 0 12px;
+      font-size: 14px;
+      cursor: default;
+    }
+
+    .nav button.active {
+      background: #2357a6;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      height: 66px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: 0;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #e7f6ee;
+      color: var(--green);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .content {
+      padding: 24px 28px 32px;
+      display: grid;
+      grid-template-columns: minmax(540px, 1fr) 420px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .panel-header h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .quote-number {
+      display: grid;
+      gap: 2px;
+      text-align: right;
+    }
+
+    .quote-number span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .quote-number strong {
+      color: var(--blue);
+      font-size: 18px;
+      letter-spacing: .5px;
+    }
+
+    .form {
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .section-title {
+      margin: 2px 0 -4px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--blue-dark);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .grid .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #263548;
+    }
+
+    .checkline {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      font-size: 13px;
+      font-weight: 800;
+      color: #263548;
+    }
+
+    .checkline input {
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      padding: 0;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #cfd8e3;
+      border-radius: 7px;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+      padding: 10px 11px;
+      outline: none;
+    }
+
+    #mercaderia-input {
+      transition: font-size .12s ease;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(35, 87, 166, .12);
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .new-value {
+      color: var(--amber);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .manual-items {
+      display: grid;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      background: #fbfdff;
+    }
+
+    .manual-items table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .manual-items th,
+    .manual-items td {
+      padding: 5px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .manual-items th {
+      color: #263548;
+      font-size: 12px;
+    }
+
+    .manual-items input {
+      padding: 8px;
+      font-size: 13px;
+    }
+
+    .manual-remove {
+      width: 34px;
+      min-height: 34px;
+      padding: 0;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding-top: 4px;
+    }
+
+    .creator-credit {
+      margin-top: 18px;
+      padding: 14px 0 4px;
+      text-align: center;
+      color: #536273;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn {
+      min-height: 40px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 0 15px;
+      font: inherit;
+      font-weight: 800;
+      cursor: default;
+    }
+
+    .btn.secondary {
+      background: #ffffff;
+      border-color: #cfd8e3;
+      color: #263548;
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .btn.danger {
+      background: #fff1f0;
+      color: var(--danger);
+      border-color: #ffd1cc;
+    }
+
+    .preview {
+      position: sticky;
+      top: 18px;
+    }
+
+    .preview-body {
+      padding: 22px;
+    }
+
+    .paper {
+      background: #ffffff;
+      border: 1px solid #dce3ec;
+      min-height: 520px;
+      padding: 0;
+      overflow: auto;
+    }
+
+    .offer {
+      color: #111827;
+      font-family: Arial, Helvetica, sans-serif;
+      font-size: 11px;
+      line-height: 1.2;
+      width: 760px;
+      max-width: none;
+      margin: 0 auto;
+    }
+
+    .offer-top {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      min-height: 120px;
+      border: 1.5px solid #111;
+      border-bottom: 0;
+    }
+
+    .offer-title-box {
+      display: grid;
+      grid-template-rows: 1fr 56px;
+      border-right: 1.5px solid #111;
+    }
+
+    .offer-title {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 14px;
+      font-style: italic;
+      letter-spacing: .02em;
+      text-align: center;
+    }
+
+    .offer-version {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-top: 1.5px solid #111;
+      font-weight: 700;
+    }
+
+    .offer-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+    }
+
+    .tronador-logo {
+      display: block;
+      width: min(100%, 560px);
+      height: auto;
+      object-fit: contain;
+    }
+
+    .offer-meta {
+      display: grid;
+      grid-template-columns: 150px 1fr 110px 1fr;
+      border: 1.5px solid #111;
+      border-bottom: 0;
+    }
+
+    .offer-cell {
+      min-height: 21px;
+      padding: 2px 5px;
+      border-right: 1px solid #111;
+      border-bottom: 1px solid #111;
+    }
+
+    .offer-cell:nth-child(4n) {
+      border-right: 0;
+    }
+
+    .offer-label {
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .offer-ref {
+      background: #fff1bf;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .offer-body {
+      border: 1.5px solid #111;
+      border-top: 0;
+    }
+
+      .offer-block {
+        padding: 4px 8px;
+        border-bottom: 1.5px solid #111;
+      }
+
+      .offer-block p {
+        margin: 2px 0;
+      }
+
+    .offer-block:last-child {
+      border-bottom: 0;
+    }
+
+    .print-page-break {
+      break-before: auto;
+      page-break-before: auto;
+    }
+
+    .print-keep {
+      break-inside: auto;
+      page-break-inside: auto;
+    }
+
+    .offer-centered-line {
+      margin: 5px 0;
+      text-align: center;
+    }
+
+    .offer-price-line {
+      display: grid;
+      grid-template-columns: 150px 1fr 30px 120px 70px;
+      align-items: center;
+      gap: 6px;
+      border-top: 1px solid #111;
+      border-bottom: 1px solid #111;
+      margin: 5px -8px 0;
+      padding: 3px 8px;
+    }
+
+    .offer-items {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 7px;
+    }
+
+    .offer-items th,
+    .offer-items td {
+      padding: 4px 4px;
+      text-align: left;
+      font-size: 10.5px;
+      overflow-wrap: anywhere;
+      word-break: normal;
+    }
+
+    .offer-items th:last-child {
+      text-align: right;
+    }
+
+    .offer-items .price-header {
+      text-align: right;
+    }
+
+    .offer-items th {
+      font-weight: 700;
+    }
+
+    .offer-items .money {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .offer-merchandise {
+      max-width: 150px;
+      font-size: 10px;
+      line-height: 1.15;
+      white-space: pre-line;
+    }
+
+    .offer-section-title {
+      display: block;
+      margin-bottom: 2px;
+      font-weight: 800;
+    }
+
+    .offer-quote {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      margin: 10px 0 6px;
+    }
+
+    .offer-footer {
+      text-align: center;
+      color: #374151;
+      font-size: 11px;
+      padding: 20px 8px 0;
+      line-height: 1.55;
+    }
+
+    .database-strip {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mini {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 10px;
+      background: #fbfdff;
+    }
+
+    .mini strong {
+      display: block;
+      font-size: 12px;
+      color: var(--blue-dark);
+      margin-bottom: 6px;
+    }
+
+    .mini span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .history {
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    .history-filters {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+      padding: 16px 20px 0;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+      font-size: 13px;
+      table-layout: fixed;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 10px 9px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .history-table th {
+      background: #eef3f8;
+      color: #263548;
+      font-weight: 800;
+      position: relative;
+      user-select: none;
+    }
+
+    .history-col-resizer {
+      position: absolute;
+      top: 0;
+      right: -4px;
+      width: 8px;
+      height: 100%;
+      cursor: col-resize;
+      z-index: 2;
+    }
+
+    .history-col-resizer::after {
+      content: "";
+      position: absolute;
+      top: 9px;
+      right: 3px;
+      width: 1px;
+      height: calc(100% - 18px);
+      background: transparent;
+    }
+
+    .history-table th:hover .history-col-resizer::after {
+      background: #9fb0c4;
+    }
+
+    .history-empty {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .history-multiline {
+      display: block;
+      white-space: nowrap;
+      line-height: 1.35;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .history-code {
+      white-space: nowrap;
+      font-weight: 800;
+    }
+
+    .history-compact {
+      display: block;
+      overflow: hidden;
+      line-height: 1.35;
+      max-height: 38px;
+    }
+
+    .offer-meta .offer-cell:nth-child(4n) {
+      border-right: 1px solid #111;
+    }
+
+    .offer-meta .offer-cell:nth-child(4n + 1) {
+      border-left: 0;
+    }
+
+    #manual-preview-table {
+      border: 1px solid #111;
+    }
+
+    #manual-preview-table th,
+    #manual-preview-table td {
+      border: 1px solid #111;
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .sidebar,
+      .topbar,
+      .content > .panel:first-child,
+      .history-panel,
+      .preview .panel-header,
+      .database-strip {
+        display: none !important;
+      }
+
+      .app,
+      .main,
+      .content {
+        display: block;
+        min-height: auto;
+        padding: 0;
+      }
+
+      .preview {
+        position: static;
+        border: 0;
+        box-shadow: none;
+      }
+
+      .preview-body {
+        padding: 0;
+      }
+
+      .paper {
+        border: 0;
+        min-height: auto;
+        padding: 0;
+      }
+
+      .offer-block {
+        break-inside: auto;
+        page-break-inside: auto;
+      }
+
+      .offer {
+        font-size: 10.8px;
+        line-height: 1.22;
+      }
+
+      .offer-block {
+        padding-top: 5px;
+        padding-bottom: 5px;
+      }
+
+      .offer-block p {
+        margin: 2px 0;
+      }
+
+      .offer-section-title {
+        break-after: avoid;
+        page-break-after: avoid;
+        display: block;
+      }
+
+      .offer {
+        max-width: 194mm;
+        width: 194mm;
+        margin: 0 auto;
+      }
+
+      .offer-top {
+        grid-template-columns: 150px 1fr;
+        min-height: 142px;
+      }
+
+      .offer-title {
+        font-size: 22px;
+      }
+
+      .offer-brand {
+        padding-top: 18px;
+        padding-bottom: 18px;
+      }
+
+      .tronador-logo {
+        width: 515px;
+      }
+
+      .offer-centered-line {
+        margin: 8px 0;
+      }
+
+      .offer-price-line {
+        margin-top: 8px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+      }
+
+      .offer-items {
+        margin-top: 10px;
+      }
+
+      .offer-items th,
+      .offer-items td {
+        padding-top: 6px;
+        padding-bottom: 6px;
+        font-size: 11px;
+      }
+
+      .offer-section-title {
+        margin-bottom: 4px;
+      }
+
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        display: none;
+      }
+
+      .content {
+        grid-template-columns: 1fr;
+      }
+
+      .preview {
+        position: static;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .topbar {
+        height: auto;
+        padding: 16px;
+        align-items: flex-start;
+        gap: 12px;
+        flex-direction: column;
+      }
+
+      .content {
+        padding: 16px;
+      }
+
+      .grid,
+      .grid.three,
+      .database-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .quote-number {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">CF</div>
+        <div>
+          <strong>Cotizaciones</strong>
+          <span>Sistema interno</span>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Principal">
+        <button id="nav-nueva" class="active">Nueva cotizacion</button>
+        <button id="nav-historial">Historial</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1>Nueva cotizacion formal</h1>
+        <div class="topbar-actions">
+          <span class="status">Numero reservado automaticamente</span>
+          <button class="btn secondary">Buscar cliente</button>
+        </div>
+      </header>
+
+      <section id="nueva-view" class="content">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>Datos de la cotizacion</h2>
+            <div class="quote-number">
+              <span>Proxima cotizacion</span>
+              <strong id="cotizacion-numero">COT-000126</strong>
+            </div>
+          </div>
+
+          <form class="form">
+            <div class="section-title">Cliente y contacto</div>
+            <div class="grid">
+              <label>
+                Cliente
+                <input id="cliente-input" list="clientes" value="Acme Logistica S.A.">
+                <span class="hint">Autocompleta desde la base de clientes.</span>
+              </label>
+              <label>
+                Contacto
+                <input id="contacto-input" list="contactos" value="Melina Zamparo">
+                <span class="hint">Puede quedar asociado al cliente.</span>
+              </label>
+            </div>
+
+            <div class="section-title">Operacion</div>
+            <div class="grid">
+              <label>
+                Origen
+                <input id="origen-input" list="origenes" value="Buenos Aires">
+              </label>
+              <label>
+                Destino
+                <input id="destino-input" list="destinos" value="Rosario">
+              </label>
+            </div>
+
+            <div class="grid">
+              <label>
+                Equipo
+                <input id="equipo-input" list="equipos" value="Semirremolque">
+              </label>
+              <label>
+                Unidad
+                <input id="unidad-input" type="number" min="1" step="1" value="1">
+                <span class="hint">Cantidad de mercaderia/unidades.</span>
+              </label>
+              <label class="full">
+                Mercaderia
+                <input id="mercaderia-input" list="mercaderias" value="Insumos plasticos" autocomplete="off">
+                <span class="new-value">Si no existe, al aceptar se guarda en mercaderias.</span>
+              </label>
+              <label class="checkline">
+                <input id="ingreso-manual-check" type="checkbox">
+                Ingreso manual
+              </label>
+              <div id="mercaderia-manual-label" class="manual-items full hidden">
+                <strong>Detalle manual para PDF</strong>
+                <span class="hint">El campo Mercaderia de arriba se guarda en la base. Esta tabla solo sale en el PDF.</span>
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Mercaderia</th>
+                      <th>Nota</th>
+                      <th>Unidad</th>
+                      <th>Precio</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="manual-items-body"></tbody>
+                </table>
+                <button id="agregar-manual-item" class="btn secondary" type="button">Agregar registro</button>
+              </div>
+            </div>
+
+            <div class="grid three">
+              <label>
+                Largo (m)
+                <input id="largo-input" type="number" min="0" step="0.01" value="">
+              </label>
+              <label>
+                Ancho (m)
+                <input id="ancho-input" type="number" min="0" step="0.01" value="">
+              </label>
+              <label>
+                Alto (m)
+                <input id="alto-input" type="number" min="0" step="0.01" value="">
+              </label>
+            </div>
+
+            <div class="grid">
+              <label>
+                Peso (Tn)
+                <input id="peso-input" type="number" min="0" step="0.01" value="">
+              </label>
+            </div>
+
+            <div class="section-title">Condiciones</div>
+            <div class="grid three">
+              <label>
+                Condicion
+                <input id="condicion-input" list="condiciones" value="Cuenta corriente">
+                <span class="hint">Opciones cargadas desde la tabla condiciones.</span>
+              </label>
+              <label>
+                Precio
+                <input id="precio-input" type="text" value="850.000">
+              </label>
+              <label>
+                Moneda
+                <select id="moneda-input">
+                  <option>ARS</option>
+                  <option>USD</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="grid">
+              <label>
+                Demora
+                <input id="demora-input" value="775.000,00">
+                <span class="hint">Precio por dia adicional.</span>
+              </label>
+              <label>
+                Moneda demora
+                <select id="demora-moneda-input">
+                  <option>ARS</option>
+                  <option>USD</option>
+                </select>
+              </label>
+              <label class="checkline">
+                <input id="demora-manual-check" type="checkbox">
+                Ingreso manual demora
+              </label>
+              <label id="demora-manual-label" class="full hidden">
+                Leyenda manual de demora
+                <textarea id="demora-manual-input" rows="4" placeholder="Texto que reemplaza la leyenda de demora en el PDF"></textarea>
+              </label>
+            </div>
+
+            <label>
+              Observaciones internas
+              <textarea id="observaciones-input">Servicio sujeto a disponibilidad de unidad y confirmación operativa.</textarea>
+            </label>
+
+            <div class="actions">
+              <button id="borrar-datos" class="btn danger" type="button">Borrar datos</button>
+              <button id="guardar-borrador" class="btn secondary" type="button">Guardar borrador</button>
+              <button id="guardar-cotizacion" class="btn primary" type="button">Aceptar cotizacion</button>
+            </div>
+            <div class="creator-credit">Creado por Lic. Damián Emmanuel Zárate</div>
+          </form>
+        </div>
+
+        <aside class="panel preview">
+          <div class="panel-header">
+            <h2>Vista previa</h2>
+            <button id="generar-pdf" class="btn secondary">Generar PDF</button>
+          </div>
+          <div class="preview-body">
+            <div class="paper offer">
+              <div class="offer-top">
+                <div class="offer-title-box">
+                  <div class="offer-title">CARTA OFERTA</div>
+                  <div class="offer-version">Version:3.0</div>
+                </div>
+                <div class="offer-brand">
+                  <img class="tronador-logo" src="tronador-logo.png" alt="TRONADOR">
+                </div>
+              </div>
+
+              <div class="offer-meta">
+                <div class="offer-cell offer-label">Fecha:</div>
+                <div class="offer-cell"><span id="fecha-preview"></span></div>
+                <div class="offer-cell offer-label">N° Ref:</div>
+                <div class="offer-cell offer-ref"><span id="cotizacion-preview-numero">COT-000126</span></div>
+                <div class="offer-cell offer-label">Cliente:</div>
+                <div class="offer-cell"><strong id="cliente-preview">Acme Logistica S.A.</strong></div>
+                <div class="offer-cell"></div>
+                <div class="offer-cell"></div>
+                <div class="offer-cell offer-label">Contacto:</div>
+                <div class="offer-cell"><strong id="contacto-preview">Martina Gomez</strong></div>
+                <div class="offer-cell"></div>
+                <div class="offer-cell"></div>
+              </div>
+
+              <div class="offer-body">
+                <div class="offer-block print-keep">
+                  <p>De nuestra consideracion:</p>
+                  <p>Por la presente le remitimos nuestra mejor cotizacion.</p>
+                  <div class="offer-centered-line"><strong>Origen:</strong> <span id="origen-preview">Buenos Aires</span></div>
+                  <div class="offer-centered-line"><strong>Destino:</strong> <span id="destino-preview">Rosario</span></div>
+                  <div class="offer-price-line">
+                    <strong>Precio del transporte:</strong>
+                    <span>Por la normal prestacion del servicio de transporte facturaremos:</span>
+                    <strong>$</strong>
+                    <strong id="precio-preview">850.000</strong>
+                    <strong>+IVA</strong>
+                  </div>
+                  <p><strong>Condicion de pago:</strong> <span id="condicion-preview">Cuenta corriente</span></p>
+                  <p>Los precios indicados no incluyen IVA e impuestos. Somos agentes de retencion IIBB Bs As.</p>
+
+                  <table id="standard-items-table" class="offer-items">
+                    <thead>
+                      <tr>
+                        <th id="mercaderia-header">Mercaderia</th>
+                        <th id="unidad-header">Unidad</th>
+                        <th id="largo-header">Largo (m)</th>
+                        <th id="ancho-header">Ancho (m)</th>
+                        <th id="alto-header">Alto (m)</th>
+                        <th id="peso-header">Peso (Tn)</th>
+                        <th id="precio-header" class="price-header">Precio</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td id="mercaderia-preview" class="offer-merchandise">Insumos plasticos</td>
+                        <td id="unidad-preview">1</td>
+                        <td id="largo-preview"></td>
+                        <td id="ancho-preview"></td>
+                        <td id="alto-preview"></td>
+                        <td id="peso-preview"></td>
+                        <td class="money"><span id="moneda-preview">ARS</span> <span id="importe-preview">850.000</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                  <table id="manual-preview-table" class="offer-items hidden">
+                    <thead>
+                      <tr>
+                        <th>Mercaderia</th>
+                        <th>Nota</th>
+                        <th>Unidad</th>
+                        <th>Precio</th>
+                      </tr>
+                    </thead>
+                    <tbody id="manual-preview-body"></tbody>
+                  </table>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Observaciones</strong>
+                  <p id="observaciones-preview">Servicio sujeto a disponibilidad de unidad y confirmación operativa.</p>
+                  <p>La mercadería deberá estar asegurada contra todo riesgo con cláusula de eximición de responsabilidad al transportista.</p>
+                  <p>Se proveerá moderna unidad.</p>
+                  <p>La presente cotización queda sujeta a disponibilidad de equipo.</p>
+                  <p>Nos reservamos el derecho de modificar la cantidad y características de los equipos sujeta a la disponibilidad al momento de la carga.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Exclusiones</strong>
+                  <p>Queda excluido del importe cotizado los costos por corte de cables de energía, teléfono y televisión, carteles, pórticos etc., por la altura de la carga. De existir, será a costo resultante y a cargo del cliente.</p>
+                  <p>En el caso de producirse una variación superior al 1,5%, la presente tarifa quedará sujeta a ajustes según la variación de acuerdo al Índice de FADEEAC o Dólares USA, la que resulte mayor al momento del pago.</p>
+                  <p>Toda divergencia ocurrida entre las variables de dimensiones, pesos, y centro de gravedad informadas por el cliente y las reales corroboradas al momento de la carga, que impliquen gastos adicionales y que comprometieran la seguridad de su transporte y la de terceros, correrán por cuenta del cliente.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Alcance del suministro</strong>
+                  <p>Se proveerán modernas unidades con personal especializado. Las unidades cuentan con diferentes sistemas de rastreo, GPS y satelital, e informe al cliente de la posición de los equipos. Comunicación telefónica con el chofer. Incluye permisos de circulación.</p>
+                  <p>Contamos con flota de última generación full aire. Tractores Mercedes Benz, Scania y Volvo con las medidas de seguridad más altas utilizadas para transporte de combustible con frenos a disco, con EBS-ABS de 6 canales, control de tracción y control de estabilidad. Incluye interfaces para ABS, apaga llamas certificados por EECC, limitador de velocidad electrónico. Tractores 6x2 y 6x4 con suspensión neumática. Carretones con suspensión neumática, cuello desmontable y articulados. Cuentan con equipos vigía de inflado automático de neumáticos, evitando pérdidas de tiempo en caso de pinchaduras durante la circulación.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Condiciones de pago</strong>
+                  <p>Vencida la condición de pago de las facturas, debitaremos intereses. Se aplicará dos veces la tasa activa en pesos del Banco Nación Argentina, Al momento de la acreditación en cuenta del pago, más el 3% por gastos administrativos. Capitalizable mensualmente.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Validez de la oferta</strong>
+                  <p>El mismo será mantenido por 15 (quince) días hábiles. Vencido ese plazo el precio se reajustará.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Demoras</strong>
+                  <span class="hidden" id="demora-moneda-preview">ARS</span>
+                  <span class="hidden" id="demora-preview">775.000,00</span>
+                  <p id="demora-pdf-preview">Serán consideradas demoras todas las acciones ajenas al transporte.<br>El cómputo de la demora iniciará a partir de la fecha de carga informada por el cliente a la confirmación del servicio. Cualquier modificación en dicha fecha deberá notificarse con una antelación de 72 hs, de lo contrario la demora se contabilizará desde la fecha originalmente indicada. Bajo este concepto facturaremos <strong>ARS 775.000,00</strong> + IVA por día adicional, por cada unidad. Superadas las 72 hs el costo de la demora sufrirá un incremento del 50% + IVA por cada día.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Franquicias</strong>
+                  <p>Se darán 6 hs. libres a la carga y 6 hs. libres a la descarga.</p>
+                </div>
+
+                <div class="offer-block print-page-break">
+                  <strong class="offer-section-title">Seguro</strong>
+                  <p>De nuestro personal y equipos: A cargo de Expreso Tronador.</p>
+                  <p>De la mercadería: Podrá optar por las siguientes modalidades:</p>
+                  <p><strong>A)</strong> Seguro provisto por el cliente: Deberá estar asegurada contra todo riesgo y sin franquicia, con cláusula de eximición de responsabilidad al transportista o a quien éste subrogare, según Ley 24.653, amparando los riesgos de carga, transporte y descarga. Podrá optar incluir en la póliza como coasegurado a nuestra firma. El mismo debe ser entregado hasta la 13 hs. del día anterior a la carga con su correspondiente comprobante de pago.</p>
+                  <p><strong>B)</strong> Por nuestra cuenta según cotización de nuestra compañía de seguros.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Ejecución</strong>
+                  <p>Los movimientos de Carga y/o Descarga correrán por cuenta y orden del cliente. A efectos de permitir la planificación, vuestra documentación deberá obrar en nuestro poder con suficiente anticipación a la fecha prevista de iniciar la carga. Asimismo se deja constancia que para este operativo se han considerado las actuales normas viales para el otorgamiento de permisos de circulación. Cualquier variación de las mismas, deberá ser considerada a los efectos correspondientes. Expreso Tronador S.A. cumplirá estrictamente con las disposiciones emanadas de cualquier ley, decreto, reglamento o códigos ya sea nacional, provincial, relativas a la circulación de de los vehículos. Además los vehículos cumplen las verificaciones técnicas y registros CONTA. En caso de sufrir o recibir alguna sanción por irregularidades en la documentación emitidas por ustedes o la falta de ésta para cumplir el transporte, les será debitado el valor correspondiente de la misma más todos los impuestos y costas.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Vías de acceso</strong>
+                  <p>El cliente deberá garantizar la transitabilidad de los caminos de acceso al lugar de carga y descarga respectivamente, para el desarrollo de una correcta maniobra de nuestros equipos. Las demoras ocasionadas por el no cumplimiento de este punto serán facturadas al valor cotizado.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Confirmación de la aceptación</strong>
+                  <p>Solicitamos confirmación por la misma vía a través de orden de compra donde deberá constar el valor de la mercadería. La sola emisión de la documentación para la realización del transporte será tomada como documento fehaciente de la aceptación de la presente cotización.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Calidad</strong>
+                  <p>Calidad de Gestión Certificada según norma ISO 9001/2008, certificado N° 186431-2015-AQ-ARG-OAA emitido el 03 de Octubre de 2015.</p>
+                </div>
+
+                <div class="offer-block">
+                  <strong class="offer-section-title">Competencia</strong>
+                  <p>Por cualquier cuestión derivada por la presente o los servicios cotizados, se establece la competencia de los Tribunales de la Ciudad de Buenos Aires.Tanto en el presente caso, como en cualquier otro en que el mandatario deba recurrir eventualmente a la vía judicial, se deja pactado que el presente contrato, con su firma reconocida judicialmente, será considerado suficiente “título ejecutivo”, en los términos previstos por el art. nº 442 del Código de Procedimientos en lo Civil y Comercial.</p>
+                  <p>Para la cancelación en pesos de las facturas emitidas en Dólares Estadounidenses se utilizará la conversión al tipo de cambio billete vendedor que fija el BNA al día anterior a la efectiva acreditación del pago de la factura.</p>
+                  <div class="offer-quote">"La presente cotización es la primera instancia en nuestro vínculo comercial. No dude en llamarnos o solicitar una entrevista para lo que necesite"</div>
+                  <p>Quedamos a su disposición.</p>
+                </div>
+              </div>
+
+              <div class="offer-footer">
+                Colombia 1341 - El Talar - B1618EMK - Tel: 11-4726-3131 - Buenos Aires - Argentina<br>
+                www.tronador1.com - Mail: cotizaciones@tronador1.com<br>
+                ARGENTINA - CHILE - BRASIL - PARAGUAY - URUGUAY - BOLIVIA - PERU - COLOMBIA - VENEZUELA
+              </div>
+            </div>
+
+            <div class="database-strip">
+              <div class="mini">
+                <strong>Se guarda en cotizaciones</strong>
+                <span>Numero, cliente, contacto, origen, destino, equipo, unidad, mercaderia, condicion, precio, moneda y demora.</span>
+              </div>
+              <div class="mini">
+                <strong>Actualiza bases</strong>
+                <span>Clientes, contactos, origenes, destinos, unidades, condiciones y mercaderias nuevas.</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section id="historial-view" class="content hidden">
+        <div class="panel history-panel" style="grid-column: 1 / -1;">
+          <div class="panel-header">
+            <h2>Ultimas 200 cotizaciones</h2>
+            <button id="actualizar-historial" class="btn secondary">Actualizar</button>
+          </div>
+          <div class="history-filters">
+            <label>
+              Filtrar cliente
+              <input id="historial-cliente" type="text" placeholder="Cliente">
+            </label>
+            <label>
+              Filtrar mercaderia
+              <input id="historial-mercaderia" type="text" placeholder="Mercaderia">
+            </label>
+            <button id="limpiar-filtros-historial" class="btn secondary" type="button">Limpiar</button>
+          </div>
+          <div class="history">
+            <table class="history-table">
+              <colgroup>
+                <col style="width: 105px">
+                <col style="width: 155px">
+                <col style="width: 135px">
+                <col style="width: 135px">
+                <col style="width: 78px">
+                <col style="width: 68px">
+                <col style="width: 260px">
+                <col style="width: 74px">
+                <col style="width: 74px">
+                <col style="width: 74px">
+                <col style="width: 74px">
+                <col style="width: 95px">
+                <col style="width: 98px">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th>Cotizacion</th>
+                  <th>Cliente</th>
+                  <th>Origen</th>
+                  <th>Destino</th>
+                  <th>Equipo</th>
+                  <th>Unidad</th>
+                  <th>Mercaderia</th>
+                  <th>Largo</th>
+                  <th>Ancho</th>
+                  <th>Alto</th>
+                  <th>Peso</th>
+                  <th>Precio</th>
+                  <th>Fecha</th>
+                </tr>
+              </thead>
+              <tbody id="historial-body">
+                <tr>
+                  <td colspan="13"><p class="history-empty">Cargando historial...</p></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <datalist id="clientes">
+    <option value="Acme Logistica S.A.">
+    <option value="Transporte Norte SRL">
+    <option value="Industrias del Plata">
+  </datalist>
+  <datalist id="contactos">
+    <option value="Melina Zamparo">
+    <option value="Klaus Michuletz">
+    <option value="Hernan Solis">
+  </datalist>
+  <datalist id="origenes">
+    <option value="Buenos Aires">
+    <option value="Cordoba">
+    <option value="Mendoza">
+  </datalist>
+  <datalist id="destinos">
+    <option value="Rosario">
+    <option value="Neuquen">
+    <option value="Mar del Plata">
+  </datalist>
+  <datalist id="equipos">
+    <option value="Semirremolque">
+    <option value="Chasis">
+    <option value="Balancin">
+    <option value="Utilitario">
+  </datalist>
+  <datalist id="mercaderias">
+    <option value="Insumos plasticos">
+    <option value="Alimentos no perecederos">
+    <option value="Material industrial">
+  </datalist>
+  <datalist id="condiciones">
+    <option value="Contado">
+    <option value="Cuenta corriente">
+    <option value="Pago anticipado">
+    <option value="Contra entrega">
+  </datalist>
+  <script>
+    const OBSERVACIONES_PREDETERMINADAS = "Servicio sujeto a disponibilidad de unidad y confirmación operativa.";
+    let mercaderiasPorNombre = new Map();
+
+    function enlazarPreview(inputId, previewId) {
+      const input = document.getElementById(inputId);
+      const preview = document.getElementById(previewId);
+      if (!input || !preview) return;
+
+      input.addEventListener("input", () => {
+        preview.textContent = input.value || "-";
+      });
+    }
+
+    function formatearImporte(valor) {
+      const texto = String(valor || "").trim();
+      if (!texto) return "";
+
+      const limpio = texto.replace(/[^\d,.-]/g, "").replace(/\./g, "");
+      const partes = limpio.split(",");
+      const entero = partes[0].replace(/[^\d-]/g, "");
+      const decimal = partes.length > 1 ? partes.slice(1).join("").replace(/\D/g, "") : "";
+      const numeroEntero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+
+      return decimal ? `${numeroEntero},${decimal}` : numeroEntero;
+    }
+
+    function actualizarImportePreview() {
+      const precio = formatearImporte(document.getElementById("precio-input").value || "0");
+      const moneda = document.getElementById("moneda-input").value || "";
+      document.getElementById("precio-preview").textContent = precio;
+      document.getElementById("importe-preview").textContent = precio;
+      document.getElementById("moneda-preview").textContent = moneda;
+      actualizarDetalleManualPreview();
+    }
+
+    function actualizarDemoraPreview() {
+      document.getElementById("demora-preview").textContent = formatearImporte(document.getElementById("demora-input").value);
+      document.getElementById("demora-moneda-preview").textContent = document.getElementById("demora-moneda-input").value || "";
+      actualizarDemoraManual();
+    }
+
+    function obtenerLeyendaDemora() {
+      const manual = document.getElementById("demora-manual-check").checked;
+      const textoManual = document.getElementById("demora-manual-input").value.trim();
+      if (manual && textoManual) return textoConSaltos(textoManual);
+
+      const demoraMoneda = escapeHtml(document.getElementById("demora-moneda-preview").textContent);
+      const demora = escapeHtml(document.getElementById("demora-preview").textContent);
+      return `Serán consideradas demoras todas las acciones ajenas al transporte.<br>El cómputo de la demora iniciará a partir de la fecha de carga informada por el cliente a la confirmación del servicio. Cualquier modificación en dicha fecha deberá notificarse con una antelación de 72 hs, de lo contrario la demora se contabilizará desde la fecha originalmente indicada. Bajo este concepto facturaremos <strong>${demoraMoneda} ${demora}</strong> + IVA por día adicional, por cada unidad. Superadas las 72 hs el costo de la demora sufrirá un incremento del 50% + IVA por cada día.`;
+    }
+
+    function actualizarDemoraManual() {
+      const manual = document.getElementById("demora-manual-check").checked;
+      document.getElementById("demora-manual-label").classList.toggle("hidden", !manual);
+      document.getElementById("demora-pdf-preview").innerHTML = obtenerLeyendaDemora();
+    }
+
+    function formatearCampoImporte(inputId, callback) {
+      const input = document.getElementById(inputId);
+      input.value = formatearImporte(input.value);
+      callback();
+    }
+
+    function fechaCotizacion() {
+      const hoy = new Date();
+      const dia = String(hoy.getDate()).padStart(2, "0");
+      const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+      const anio = hoy.getFullYear();
+      return `${dia}/${mes}/${anio}`;
+    }
+
+    function limpiarNombreArchivo(valor) {
+      return String(valor || "")
+        .replace(/[\\/:*?"<>|]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .slice(0, 80);
+    }
+
+    function nombreCotizacionArchivo(codigo = document.getElementById("cotizacion-preview-numero").textContent) {
+      const cliente = limpiarNombreArchivo(document.getElementById("cliente-input").value || "cliente");
+      const mercaderia = limpiarNombreArchivo(obtenerMercaderiaActual() || "mercaderia");
+      return `${limpiarNombreArchivo(codigo || "COT")}-${cliente}-${mercaderia}`;
+    }
+
+    function ajustarTamanoMercaderiaInput() {
+      const input = document.getElementById("mercaderia-input");
+      const largo = input.value.length;
+      let size = 14;
+
+      if (largo > 85) size = 10;
+      else if (largo > 65) size = 11;
+      else if (largo > 45) size = 12;
+      else if (largo > 32) size = 13;
+
+      input.style.fontSize = `${size}px`;
+    }
+
+    function obtenerMercaderiaActual() {
+      return document.getElementById("mercaderia-input").value.trim();
+    }
+
+    function escapeHtml(valor) {
+      return String(valor ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function textoConSaltos(valor) {
+      return escapeHtml(valor).replace(/\r?\n/g, "<br>");
+    }
+
+    function obtenerDetalleManualPdf() {
+      return Array.from(document.querySelectorAll("#manual-items-body tr"))
+        .map((row) => {
+          const inputs = row.querySelectorAll("input");
+          return {
+            mercaderia: inputs[0]?.value.trim() || "",
+            nota: inputs[1]?.value.trim() || "",
+            cantidad: inputs[2]?.value.trim() || "",
+            precio: inputs[3]?.value.trim() || "",
+          };
+        })
+        .filter((item) => item.mercaderia || item.cantidad || item.precio || item.nota);
+    }
+
+    function actualizarDetalleManualPreview() {
+      const body = document.getElementById("manual-preview-body");
+      const detalle = obtenerDetalleManualPdf();
+      body.innerHTML = detalle.length
+        ? detalle.map((item) => `
+            <tr>
+              <td class="offer-merchandise">${textoConSaltos(item.mercaderia)}</td>
+              <td>${textoConSaltos(item.nota)}</td>
+              <td>${escapeHtml(item.cantidad)}</td>
+              <td class="money">${escapeHtml(item.precio)}</td>
+            </tr>
+          `).join("")
+        : '<tr><td colspan="4">Sin detalle manual.</td></tr>';
+    }
+
+    function agregarDetalleManual(item = {}) {
+      const body = document.getElementById("manual-items-body");
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td><input value="${escapeHtml(item.mercaderia || "")}"></td>
+        <td><input value="${escapeHtml(item.nota || "")}"></td>
+        <td><input value="${escapeHtml(item.cantidad || "")}"></td>
+        <td><input value="${escapeHtml(item.precio || "")}"></td>
+        <td><button class="btn danger manual-remove" type="button">×</button></td>
+      `;
+      row.querySelectorAll("input").forEach((input) => input.addEventListener("input", actualizarDetalleManualPreview));
+      row.querySelector(".manual-remove").addEventListener("click", () => {
+        row.remove();
+        if (!body.children.length) agregarDetalleManual();
+        actualizarDetalleManualPreview();
+      });
+      body.appendChild(row);
+      actualizarDetalleManualPreview();
+    }
+
+    function limpiarDetalleManual() {
+      document.getElementById("manual-items-body").innerHTML = "";
+      agregarDetalleManual();
+    }
+
+    function aplicarMedidasMercaderiaSiExiste() {
+      if (document.getElementById("ingreso-manual-check").checked) return;
+      const registro = mercaderiasPorNombre.get(obtenerMercaderiaActual().toLowerCase());
+      if (!registro) return;
+
+      ["largo", "ancho", "alto", "peso"].forEach((campo) => {
+        if (registro[campo] === undefined || registro[campo] === null || registro[campo] === "") return;
+        const input = document.getElementById(`${campo}-input`);
+        input.value = registro[campo];
+        input.dispatchEvent(new Event("input"));
+      });
+    }
+
+    function actualizarMercaderiaPreview() {
+      const ingresoManual = document.getElementById("ingreso-manual-check").checked;
+      const mercaderia = obtenerMercaderiaActual();
+      document.getElementById("mercaderia-preview").textContent = mercaderia || "-";
+
+      ["unidad-preview", "largo-preview", "ancho-preview", "alto-preview", "peso-preview"].forEach((id) => {
+        document.getElementById(id).textContent = ingresoManual ? "" : document.getElementById(id.replace("-preview", "-input")).value;
+      });
+
+      document.getElementById("standard-items-table").classList.toggle("hidden", ingresoManual);
+      document.getElementById("manual-preview-table").classList.toggle("hidden", !ingresoManual);
+      actualizarDetalleManualPreview();
+    }
+
+    function actualizarIngresoManual() {
+      const ingresoManual = document.getElementById("ingreso-manual-check").checked;
+      document.getElementById("mercaderia-manual-label").classList.toggle("hidden", !ingresoManual);
+
+      ["largo-input", "ancho-input", "alto-input", "peso-input"].forEach((id) => {
+        const input = document.getElementById(id);
+        input.disabled = ingresoManual;
+        if (ingresoManual) input.value = "";
+        input.dispatchEvent(new Event("input"));
+      });
+
+      actualizarMercaderiaPreview();
+    }
+
+    function generarPDF() {
+      const tituloAnterior = document.title;
+      document.title = nombreCotizacionArchivo();
+      window.addEventListener("afterprint", () => {
+        document.title = tituloAnterior;
+      }, { once: true });
+      window.print();
+    }
+
+    async function imagenADataUrl(src) {
+      const response = await fetch(src);
+      if (!response.ok) return src;
+
+      const blob = await response.blob();
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function guardarBorradorExcel() {
+      const boton = document.getElementById("guardar-borrador");
+      const codigo = document.getElementById("cotizacion-preview-numero").textContent || "borrador";
+
+      boton.disabled = true;
+      boton.textContent = "Generando...";
+
+      try {
+        const logoDataUrl = await imagenADataUrl("tronador-logo.png");
+        const logoBase64 = logoDataUrl.includes(",") ? logoDataUrl.split(",")[1] : "";
+        const ingresoManual = document.getElementById("ingreso-manual-check").checked;
+        const fecha = fechaCotizacion();
+        const valor = (id) => document.getElementById(id)?.value?.trim() || "";
+        const texto = (id) => document.getElementById(id)?.textContent?.trim() || "";
+        const escapeHtml = (contenido) => String(contenido ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+        const conSaltos = (contenido) => escapeHtml(contenido).replace(/\r?\n/g, "<br>");
+        const celda = (contenido, attrs = "") => `<td ${attrs}>${contenido}</td>`;
+        const seccion = (titulo, contenido, rowClass = "") => `
+          <tr${rowClass ? ` class="${rowClass}"` : ""}>
+            <td colspan="10" class="section"><strong>${escapeHtml(titulo)}</strong><br>${contenido}</td>
+          </tr>`;
+
+        const mercaderia = obtenerMercaderiaActual();
+        const observaciones = texto("observaciones-preview");
+        const demoraMoneda = texto("demora-moneda-preview");
+        const demora = texto("demora-preview");
+        const leyendaDemora = obtenerLeyendaDemora();
+        const precio = texto("precio-preview");
+        const moneda = texto("moneda-preview");
+        const detalleManualPdf = obtenerDetalleManualPdf();
+        const medidasHtml = ingresoManual
+          ? (detalleManualPdf.length
+              ? detalleManualPdf.map((item) => `<tr>
+                  ${celda(conSaltos(item.mercaderia), 'colspan="3" class="wrap"')}
+                  ${celda(conSaltos(item.nota), 'colspan="3" class="wrap"')}
+                  ${celda(escapeHtml(item.cantidad), 'colspan="2"')}
+                  ${celda(escapeHtml(item.precio), 'colspan="2" class="money"')}
+                </tr>`).join("")
+              : `<tr>
+                  ${celda(escapeHtml(mercaderia), 'colspan="3" class="wrap"')}
+                  ${celda("", 'colspan="3"')}
+                  ${celda("", 'colspan="2"')}
+                  ${celda(`${escapeHtml(moneda)} ${escapeHtml(precio)}`, 'colspan="2" class="money"')}
+                </tr>`)
+          : `<tr>
+              ${celda(escapeHtml(mercaderia), 'colspan="2" class="wrap"')}
+              ${celda(escapeHtml(valor("unidad-input")))}
+              ${celda(escapeHtml(valor("largo-input")))}
+              ${celda(escapeHtml(valor("ancho-input")))}
+              ${celda(escapeHtml(valor("alto-input")))}
+              ${celda(escapeHtml(valor("peso-input")))}
+              ${celda(`${escapeHtml(moneda)} ${escapeHtml(precio)}`, 'colspan="3" class="money"')}
+            </tr>`;
+
+        const estilos = `
+          body { font-family: Arial, Helvetica, sans-serif; color: #111; }
+          table.carta { border-collapse: collapse; width: 980px; table-layout: fixed; font-size: 11px; }
+          .carta td, .carta th { border: 1px solid #111; padding: 4px 6px; vertical-align: top; }
+          .no-border { border: 0 !important; }
+          .center { text-align: center; }
+          .right { text-align: right; }
+          .middle { vertical-align: middle !important; }
+          .title { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 24px; text-align: center; vertical-align: middle !important; line-height: 1.7; height: 112px; }
+          .version { text-align: center; vertical-align: middle !important; height: 48px; font-weight: 700; }
+          .logo { text-align: center; vertical-align: middle !important; height: 160px; padding: 0 !important; }
+          .logo-box { width: 100%; text-align: center; }
+          .logo img { width: 535px; height: auto; display: block; margin-left: auto; margin-right: auto; }
+          .label { font-weight: 700; text-align: right; background: #f8fafc; }
+          .ref { background: #fff1bf; font-weight: 700; text-align: center; }
+          .section { line-height: 1.25; }
+          .section strong { font-size: 12px; }
+          .page-break { mso-page-break-before: always; page-break-before: always; }
+          .items th { font-weight: 700; background: #f8fafc; text-align: left; }
+          .items th, .items td { border: 1px solid #111; }
+          .money { text-align: right; white-space: nowrap; }
+          .wrap { white-space: normal; mso-data-placement: same-cell; }
+          .quote { text-align: center; font-size: 14px; font-weight: 800; }
+          .footer { text-align: center; color: #374151; line-height: 1.5; border: 0 !important; padding-top: 18px !important; }
+          @page { margin: 8mm; mso-header-margin: 0; mso-footer-margin: 0; }
+        `;
+
+        const html = `
+          <html>
+            <head>
+              <meta charset="utf-8">
+              <!--[if gte mso 9]>
+              <xml>
+                <x:ExcelWorkbook xmlns:x="urn:schemas-microsoft-com:office:excel">
+                  <x:ExcelWorksheets>
+                    <x:ExcelWorksheet>
+                      <x:Name>${escapeHtml(codigo)}</x:Name>
+                      <x:WorksheetOptions>
+                        <x:FitToPage/>
+                        <x:Print>
+                          <x:ValidPrinterInfo/>
+                          <x:Scale>100</x:Scale>
+                          <x:FitWidth>1</x:FitWidth>
+                          <x:FitHeight>2</x:FitHeight>
+                          <x:HorizontalResolution>600</x:HorizontalResolution>
+                          <x:VerticalResolution>600</x:VerticalResolution>
+                        </x:Print>
+                        <x:Selected/>
+                        <x:DoNotDisplayGridlines/>
+                        <x:DisplayGridlines>False</x:DisplayGridlines>
+                      </x:WorksheetOptions>
+                    </x:ExcelWorksheet>
+                  </x:ExcelWorksheets>
+                </x:ExcelWorkbook>
+              </xml>
+              <![endif]-->
+              <style>${estilos}</style>
+            </head>
+            <body>
+              <table class="carta">
+                <colgroup>
+                  <col style="width: 92px"><col style="width: 92px"><col style="width: 92px"><col style="width: 92px"><col style="width: 92px">
+                  <col style="width: 92px"><col style="width: 92px"><col style="width: 92px"><col style="width: 92px"><col style="width: 92px">
+                </colgroup>
+                <tr style="height: 112px;">
+                  <td colspan="2" class="title">CARTA<br>OFERTA</td>
+                  <td colspan="8" rowspan="2" class="logo" align="center" valign="middle"><div class="logo-box" align="center"><img src="cid:tronador-logo" alt="TRONADOR" width="535"></div></td>
+                </tr>
+                <tr style="height: 48px;">
+                  <td colspan="2" class="version">Versión:3.0</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="label">Fecha:</td>
+                  <td colspan="4">${escapeHtml(fecha)}</td>
+                  <td colspan="2" class="label">N° Ref:</td>
+                  <td colspan="2" class="ref">${escapeHtml(codigo)}</td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="label">Cliente:</td>
+                  <td colspan="4">${escapeHtml(valor("cliente-input"))}</td>
+                  <td colspan="4"></td>
+                </tr>
+                <tr>
+                  <td colspan="2" class="label">Contacto:</td>
+                  <td colspan="4">${escapeHtml(valor("contacto-input"))}</td>
+                  <td colspan="4"></td>
+                </tr>
+                <tr>
+                  <td colspan="10" class="section">
+                    De nuestra consideración:<br>
+                    Por la presente le remitimos nuestra mejor cotización.<br><br>
+                    <div class="center"><strong>Origen:</strong> ${escapeHtml(valor("origen-input"))}</div>
+                    <div class="center"><strong>Destino:</strong> ${escapeHtml(valor("destino-input"))}</div>
+                  </td>
+                </tr>
+                <tr>
+                  <td colspan="2"><strong>Precio del transporte:</strong></td>
+                  <td colspan="4">Por la normal prestación del servicio de transporte facturaremos:</td>
+                  <td class="center"><strong>$</strong></td>
+                  <td colspan="2" class="money"><strong>${escapeHtml(precio)}</strong></td>
+                  <td class="center"><strong>+IVA</strong></td>
+                </tr>
+                <tr>
+                  <td colspan="10"><strong>Condición de pago:</strong> ${escapeHtml(valor("condicion-input"))}</td>
+                </tr>
+                <tr>
+                  <td colspan="10">Los precios indicados no incluyen IVA e impuestos. Somos agentes de retención IIBB Bs As.</td>
+                </tr>
+                ${ingresoManual
+                  ? `<tr class="items">
+                      <th colspan="3">Mercadería</th>
+                      <th colspan="3">Nota</th>
+                      <th colspan="2">Unidad</th>
+                      <th colspan="2" class="right">Precio</th>
+                    </tr>`
+                  : `<tr class="items">
+                      <th colspan="2">Mercadería</th>
+                      <th>Unidad</th>
+                      <th>Largo (m)</th>
+                      <th>Ancho (m)</th>
+                      <th>Alto (m)</th>
+                      <th>Peso (Tn)</th>
+                      <th colspan="3" class="right">Precio</th>
+                    </tr>`}
+                ${medidasHtml}
+                ${seccion("Observaciones", `
+                  ${conSaltos(observaciones)}<br>
+                  La mercadería deberá estar asegurada contra todo riesgo con cláusula de eximición de responsabilidad al transportista.<br>
+                  Se proveerá moderna unidad.<br>
+                  La presente cotización queda sujeta a disponibilidad de equipo.<br>
+                  Nos reservamos el derecho de modificar la cantidad y características de los equipos sujeta a la disponibilidad al momento de la carga.
+                `)}
+                ${seccion("Exclusiones", `
+                  Queda excluido del importe cotizado los costos por corte de cables de energía, teléfono y televisión, carteles, pórticos etc., por la altura de la carga. De existir, será a costo resultante y a cargo del cliente.<br>
+                  En el caso de producirse una variación superior al 1,5%, la presente tarifa quedará sujeta a ajustes según la variación de acuerdo al Índice de FADEEAC o Dólares USA, la que resulte mayor al momento del pago.<br>
+                  Toda divergencia ocurrida entre las variables de dimensiones, pesos, y centro de gravedad informadas por el cliente y las reales corroboradas al momento de la carga, que impliquen gastos adicionales y que comprometieran la seguridad de su transporte y la de terceros, correrán por cuenta del cliente.
+                `)}
+                ${seccion("Alcance del suministro", `
+                  Se proveerán modernas unidades con personal especializado. Las unidades cuentan con diferentes sistemas de rastreo, GPS y satelital, e informe al cliente de la posición de los equipos. Comunicación telefónica con el chofer. Incluye permisos de circulación.<br>
+                  Contamos con flota de última generación full aire. Tractores Mercedes Benz, Scania y Volvo con las medidas de seguridad más altas utilizadas para transporte de combustible con frenos a disco, con EBS-ABS de 6 canales, control de tracción y control de estabilidad. Incluye interfaces para ABS, apaga llamas certificados por EECC, limitador de velocidad electrónico. Tractores 6x2 y 6x4 con suspensión neumática. Carretones con suspensión neumática, cuello desmontable y articulados. Cuentan con equipos vigía de inflado automático de neumáticos, evitando pérdidas de tiempo en caso de pinchaduras durante la circulación.
+                `)}
+                ${seccion("Condiciones de pago", "Vencida la condición de pago de las facturas, debitaremos intereses. Se aplicará dos veces la tasa activa en pesos del Banco Nación Argentina, Al momento de la acreditación en cuenta del pago, más el 3% por gastos administrativos. Capitalizable mensualmente.")}
+                ${seccion("Validez de la oferta", "El mismo será mantenido por 15 (quince) días hábiles. Vencido ese plazo el precio se reajustará.")}
+                ${seccion("Demoras", leyendaDemora)}
+                ${seccion("Franquicias", "Se darán 6 hs. libres a la carga y 6 hs. libres a la descarga.")}
+                ${seccion("Seguro", `
+                  De nuestro personal y equipos: A cargo de Expreso Tronador.<br>
+                  De la mercadería: Podrá optar por las siguientes modalidades:<br>
+                  <strong>A)</strong> Seguro provisto por el cliente: Deberá estar asegurada contra todo riesgo y sin franquicia, con cláusula de eximición de responsabilidad al transportista o a quien éste subrogare, según Ley 24.653, amparando los riesgos de carga, transporte y descarga. Podrá optar incluir en la póliza como coasegurado a nuestra firma. El mismo debe ser entregado hasta la 13 hs. del día anterior a la carga con su correspondiente comprobante de pago.<br>
+                  <strong>B)</strong> Por nuestra cuenta según cotización de nuestra compañía de seguros.
+                `, "page-break")}
+                ${seccion("Ejecución", "Los movimientos de Carga y/o Descarga correrán por cuenta y orden del cliente. A efectos de permitir la planificación, vuestra documentación deberá obrar en nuestro poder con suficiente anticipación a la fecha prevista de iniciar la carga. Asimismo se deja constancia que para este operativo se han considerado las actuales normas viales para el otorgamiento de permisos de circulación. Cualquier variación de las mismas, deberá ser considerada a los efectos correspondientes. Expreso Tronador S.A. cumplirá estrictamente con las disposiciones emanadas de cualquier ley, decreto, reglamento o códigos ya sea nacional, provincial, relativas a la circulación de de los vehículos. Además los vehículos cumplen las verificaciones técnicas y registros CONTA. En caso de sufrir o recibir alguna sanción por irregularidades en la documentación emitidas por ustedes o la falta de ésta para cumplir el transporte, les será debitado el valor correspondiente de la misma más todos los impuestos y costas.")}
+                ${seccion("Vías de acceso", "El cliente deberá garantizar la transitabilidad de los caminos de acceso al lugar de carga y descarga respectivamente, para el desarrollo de una correcta maniobra de nuestros equipos. Las demoras ocasionadas por el no cumplimiento de este punto serán facturadas al valor cotizado.")}
+                ${seccion("Confirmación de la aceptación", "Solicitamos confirmación por la misma vía a través de orden de compra donde deberá constar el valor de la mercadería. La sola emisión de la documentación para la realización del transporte será tomada como documento fehaciente de la aceptación de la presente cotización.")}
+                ${seccion("Calidad", "Calidad de Gestión Certificada según norma ISO 9001/2008, certificado N° 186431-2015-AQ-ARG-OAA emitido el 03 de Octubre de 2015.")}
+                ${seccion("Competencia", `
+                  Por cualquier cuestión derivada por la presente o los servicios cotizados, se establece la competencia de los Tribunales de la Ciudad de Buenos Aires.Tanto en el presente caso, como en cualquier otro en que el mandatario deba recurrir eventualmente a la vía judicial, se deja pactado que el presente contrato, con su firma reconocida judicialmente, será considerado suficiente “título ejecutivo”, en los términos previstos por el art. nº 442 del Código de Procedimientos en lo Civil y Comercial.<br>
+                  Para la cancelación en pesos de las facturas emitidas en Dólares Estadounidenses se utilizará la conversión al tipo de cambio billete vendedor que fija el BNA al día anterior a la efectiva acreditación del pago de la factura.<br>
+                  <div class="quote">"La presente cotización es la primera instancia en nuestro vínculo comercial. No dude en llamarnos o solicitar una entrevista para lo que necesite"</div>
+                  Quedamos a su disposición.
+                `)}
+                <tr>
+                  <td colspan="10" class="footer">
+                    Colombia 1341 - El Talar - B1618EMK - Tel: 11-4726-3131 - Buenos Aires - Argentina<br>
+                    www.tronador1.com - Mail: cotizaciones@tronador1.com<br>
+                    ARGENTINA - CHILE - BRASIL - PARAGUAY - URUGUAY - BOLIVIA - PERU - COLOMBIA - VENEZUELA
+                  </td>
+                </tr>
+              </table>
+            </body>
+          </html>
+        `;
+
+        const boundary = "----=_NextPart_CotizacionTronador";
+        const contenidoExcel = [
+          "MIME-Version: 1.0",
+          `Content-Type: multipart/related; boundary="${boundary}"`,
+          "",
+          `--${boundary}`,
+          'Content-Type: text/html; charset="utf-8"',
+          "Content-Location: cotizacion.htm",
+          "",
+          html,
+          "",
+          `--${boundary}`,
+          "Content-Type: image/png",
+          "Content-Transfer-Encoding: base64",
+          "Content-Location: tronador-logo.png",
+          "Content-ID: <tronador-logo>",
+          "",
+          logoBase64,
+          "",
+          `--${boundary}--`,
+        ].join("\r\n");
+
+        const blob = new Blob([contenidoExcel], {
+          type: "application/vnd.ms-excel;charset=utf-8",
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${nombreCotizacionArchivo(codigo)}.xls`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      } catch (error) {
+        alert(`No se pudo generar el Excel: ${error.message}`);
+      } finally {
+        boton.disabled = false;
+        boton.textContent = "Guardar borrador";
+      }
+    }
+
+    async function cargarProximaCotizacion() {
+      try {
+        const response = await fetch("/api/proxima-cotizacion");
+        if (!response.ok) return;
+
+        const resultado = await response.json();
+        if (!resultado.codigo) return;
+
+        document.getElementById("cotizacion-numero").textContent = resultado.codigo;
+        document.getElementById("cotizacion-preview-numero").textContent = resultado.codigo;
+      } catch (error) {
+        console.warn("No se pudo cargar la proxima cotizacion.", error);
+      }
+    }
+
+    function borrarDatos() {
+      const campos = [
+        "cliente-input",
+        "contacto-input",
+        "origen-input",
+        "destino-input",
+        "equipo-input",
+        "unidad-input",
+        "mercaderia-input",
+        "largo-input",
+        "ancho-input",
+        "alto-input",
+        "peso-input",
+        "condicion-input",
+        "precio-input",
+        "demora-input",
+        "demora-manual-input",
+        "observaciones-input",
+      ];
+
+      campos.forEach((id) => {
+        const campo = document.getElementById(id);
+        if (campo) campo.value = "";
+        campo?.dispatchEvent(new Event("input"));
+      });
+
+      document.getElementById("observaciones-input").value = OBSERVACIONES_PREDETERMINADAS;
+      document.getElementById("observaciones-input").dispatchEvent(new Event("input"));
+      limpiarDetalleManual();
+      document.getElementById("ingreso-manual-check").checked = false;
+      actualizarIngresoManual();
+      document.getElementById("moneda-input").value = "ARS";
+      document.getElementById("moneda-input").dispatchEvent(new Event("change"));
+      document.getElementById("demora-moneda-input").value = "ARS";
+      document.getElementById("demora-moneda-input").dispatchEvent(new Event("change"));
+      document.getElementById("demora-manual-check").checked = false;
+      actualizarDemoraManual();
+      cargarProximaCotizacion();
+    }
+
+    async function guardarCotizacion() {
+      const boton = document.getElementById("guardar-cotizacion");
+      const ingresoManual = document.getElementById("ingreso-manual-check").checked;
+
+      const datos = {
+        cliente: document.getElementById("cliente-input").value,
+        origen: document.getElementById("origen-input").value,
+        destino: document.getElementById("destino-input").value,
+        equipo: document.getElementById("equipo-input").value,
+        unidad: document.getElementById("unidad-input").value,
+        mercaderia: obtenerMercaderiaActual(),
+        ingresoManual,
+        largo: ingresoManual ? null : document.getElementById("largo-input").value,
+        ancho: ingresoManual ? null : document.getElementById("ancho-input").value,
+        alto: ingresoManual ? null : document.getElementById("alto-input").value,
+        peso: ingresoManual ? null : document.getElementById("peso-input").value,
+        precio: formatearImporte(document.getElementById("precio-input").value),
+        moneda: document.getElementById("moneda-input").value,
+      };
+
+      boton.disabled = true;
+      boton.textContent = "Guardando...";
+
+      try {
+        const response = await fetch("/api/cotizaciones", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(datos),
+        });
+
+        const textoRespuesta = await response.text();
+        let resultado = {};
+        try {
+          resultado = textoRespuesta ? JSON.parse(textoRespuesta) : {};
+        } catch {
+          resultado = { error: textoRespuesta || "Respuesta no valida del servidor." };
+        }
+
+        if (!response.ok) {
+          const campos = Array.isArray(resultado.campos) && resultado.campos.length
+            ? `\n\nCampos faltantes: ${resultado.campos.join(", ")}`
+            : "";
+          throw new Error(`${resultado.detalle || resultado.error || "No se pudo guardar la cotizacion."}${campos}`);
+        }
+
+        document.getElementById("cotizacion-numero").textContent = resultado.codigo;
+        document.getElementById("cotizacion-preview-numero").textContent = resultado.codigo;
+        await cargarListaDesdePostgreSQL("/api/mercaderias", "mercaderias", "mercaderia-input", "mercaderia-preview");
+        const tituloAnterior = document.title;
+        document.title = nombreCotizacionArchivo(resultado.codigo);
+        const actualizarDespuesDeImprimir = () => {
+          document.title = tituloAnterior;
+          cargarProximaCotizacion();
+          window.removeEventListener("afterprint", actualizarDespuesDeImprimir);
+        };
+        window.addEventListener("afterprint", actualizarDespuesDeImprimir);
+        setTimeout(() => {
+          window.print();
+        }, 150);
+      } catch (error) {
+        alert(error.message);
+      } finally {
+        boton.disabled = false;
+        boton.textContent = "Aceptar cotizacion";
+      }
+    }
+
+    async function cargarListaDesdePostgreSQL(endpoint, datalistId, inputId, previewId) {
+      try {
+        const response = await fetch(endpoint);
+        if (!response.ok) return;
+
+        const registros = await response.json();
+        if (!Array.isArray(registros)) return;
+
+        const datalist = document.getElementById(datalistId);
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        if (!datalist) return;
+
+        datalist.innerHTML = "";
+        if (endpoint === "/api/mercaderias") {
+          mercaderiasPorNombre = new Map();
+        }
+        if (registros.length === 0) return;
+
+        registros.forEach((registro) => {
+          const option = document.createElement("option");
+          option.value = registro.nombre;
+          datalist.appendChild(option);
+        });
+
+        if (input && registros[0] && !input.value.trim()) input.value = registros[0].nombre;
+        if (preview && registros[0] && (!preview.textContent || preview.textContent === "-")) preview.textContent = registros[0].nombre;
+        if (endpoint === "/api/mercaderias") {
+          mercaderiasPorNombre = new Map(registros.map((registro) => [String(registro.nombre || "").toLowerCase(), registro]));
+          aplicarMedidasMercaderiaSiExiste();
+        }
+      } catch (error) {
+        console.warn(`No se pudieron cargar datos desde ${endpoint}.`, error);
+      }
+    }
+
+    function mostrarVista(vista) {
+      const nuevaView = document.getElementById("nueva-view");
+      const historialView = document.getElementById("historial-view");
+      const navNueva = document.getElementById("nav-nueva");
+      const navHistorial = document.getElementById("nav-historial");
+
+      const mostrarHistorial = vista === "historial";
+      nuevaView.classList.toggle("hidden", mostrarHistorial);
+      historialView.classList.toggle("hidden", !mostrarHistorial);
+      navNueva.classList.toggle("active", !mostrarHistorial);
+      navHistorial.classList.toggle("active", mostrarHistorial);
+
+      if (mostrarHistorial) cargarHistorial();
+    }
+
+    async function cargarHistorial() {
+      const body = document.getElementById("historial-body");
+      body.innerHTML = '<tr><td colspan="13"><p class="history-empty">Cargando historial...</p></td></tr>';
+
+      try {
+        const params = new URLSearchParams({
+          cliente: document.getElementById("historial-cliente").value.trim(),
+          mercaderia: document.getElementById("historial-mercaderia").value.trim(),
+        });
+        const response = await fetch(`/api/historial?${params.toString()}`);
+        const historial = await response.json();
+        if (!response.ok) {
+          throw new Error(historial.detalle || historial.error || "No se pudo cargar el historial.");
+        }
+
+        if (!historial.length) {
+          body.innerHTML = '<tr><td colspan="13"><p class="history-empty">Todavia no hay cotizaciones guardadas.</p></td></tr>';
+          return;
+        }
+
+        const historialValido = historial.filter((item) => {
+          const numeroCotizacion = Number(item.cotizacion);
+          return Number.isInteger(numeroCotizacion) && numeroCotizacion > 0;
+        });
+
+        if (!historialValido.length) {
+          body.innerHTML = '<tr><td colspan="13"><p class="history-empty">Todavia no hay cotizaciones guardadas.</p></td></tr>';
+          return;
+        }
+
+        body.innerHTML = historialValido.map((item) => {
+          const escapeHtml = (valor) => String(valor ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+
+          const numeroCotizacion = Number(item.cotizacion);
+          const codigoSeguro = Number.isInteger(numeroCotizacion) && numeroCotizacion > 0
+            ? `COT-${String(numeroCotizacion).padStart(6, "0")}`
+            : String(item.codigo || "").replace(/\s+/g, " ").trim();
+          const mercaderiaPrimeraLinea = String(item.mercaderia || "")
+            .split(/\r?\n/)
+            .map((linea) => linea.trim())
+            .find(Boolean) || "";
+
+          return `
+            <tr>
+              <td><span class="history-code">${escapeHtml(codigoSeguro)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.cliente)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.origen)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.destino)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.equipo)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.unidad)}</span></td>
+              <td title="${escapeHtml(item.mercaderia)}"><span class="history-multiline">${escapeHtml(mercaderiaPrimeraLinea)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.largo)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.ancho)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.alto)}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.peso)}</span></td>
+              <td><span class="history-compact">${escapeHtml(`${item.moneda || ""} ${item.precio || ""}`.trim())}</span></td>
+              <td><span class="history-compact">${escapeHtml(item.creado_en)}</span></td>
+            </tr>
+          `;
+        }).join("");
+      } catch (error) {
+        body.innerHTML = `<tr><td colspan="13"><p class="history-empty">${error.message}</p></td></tr>`;
+      }
+    }
+
+    function habilitarAjusteColumnasHistorial() {
+      const tabla = document.querySelector(".history-table");
+      if (!tabla) return;
+
+      const columnas = Array.from(tabla.querySelectorAll("col"));
+      const encabezados = Array.from(tabla.querySelectorAll("thead th"));
+      const anchosGuardados = JSON.parse(localStorage.getItem("historialColumnasV2") || "[]");
+
+      anchosGuardados.forEach((ancho, index) => {
+        if (columnas[index] && Number.isFinite(ancho)) {
+          columnas[index].style.width = `${Math.max(56, ancho)}px`;
+        }
+      });
+
+      encabezados.forEach((th, index) => {
+        if (index >= columnas.length || th.querySelector(".history-col-resizer")) return;
+
+        const resizer = document.createElement("span");
+        resizer.className = "history-col-resizer";
+        resizer.title = "Arrastrar para ajustar columna";
+        th.appendChild(resizer);
+
+        resizer.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          const inicioX = event.clientX;
+          const anchoInicial = columnas[index].getBoundingClientRect().width;
+
+          const mover = (moveEvent) => {
+            const nuevoAncho = Math.max(56, anchoInicial + moveEvent.clientX - inicioX);
+            columnas[index].style.width = `${nuevoAncho}px`;
+          };
+
+          const soltar = () => {
+            document.removeEventListener("mousemove", mover);
+            document.removeEventListener("mouseup", soltar);
+            const anchos = columnas.map((columna) => Math.round(columna.getBoundingClientRect().width));
+            localStorage.setItem("historialColumnasV2", JSON.stringify(anchos));
+          };
+
+          document.addEventListener("mousemove", mover);
+          document.addEventListener("mouseup", soltar);
+        });
+      });
+    }
+
+    enlazarPreview("cliente-input", "cliente-preview");
+    enlazarPreview("contacto-input", "contacto-preview");
+    enlazarPreview("origen-input", "origen-preview");
+    enlazarPreview("destino-input", "destino-preview");
+    enlazarPreview("unidad-input", "unidad-preview");
+    document.getElementById("mercaderia-input").addEventListener("input", actualizarMercaderiaPreview);
+    document.getElementById("mercaderia-input").addEventListener("input", aplicarMedidasMercaderiaSiExiste);
+    document.getElementById("mercaderia-input").addEventListener("change", aplicarMedidasMercaderiaSiExiste);
+    document.getElementById("ingreso-manual-check").addEventListener("change", () => {
+      actualizarIngresoManual();
+    });
+    document.getElementById("agregar-manual-item").addEventListener("click", () => agregarDetalleManual());
+    enlazarPreview("largo-input", "largo-preview");
+    enlazarPreview("ancho-input", "ancho-preview");
+    enlazarPreview("alto-input", "alto-preview");
+    enlazarPreview("peso-input", "peso-preview");
+    ["unidad-input", "largo-input", "ancho-input", "alto-input", "peso-input"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", actualizarMercaderiaPreview);
+    });
+    enlazarPreview("condicion-input", "condicion-preview");
+    enlazarPreview("observaciones-input", "observaciones-preview");
+
+    document.getElementById("precio-input").addEventListener("input", actualizarImportePreview);
+    document.getElementById("precio-input").addEventListener("blur", () => formatearCampoImporte("precio-input", actualizarImportePreview));
+    document.getElementById("demora-input").addEventListener("input", actualizarDemoraPreview);
+    document.getElementById("demora-input").addEventListener("blur", () => formatearCampoImporte("demora-input", actualizarDemoraPreview));
+    document.getElementById("demora-moneda-input").addEventListener("change", actualizarDemoraPreview);
+    document.getElementById("demora-manual-check").addEventListener("change", actualizarDemoraManual);
+    document.getElementById("demora-manual-input").addEventListener("input", actualizarDemoraManual);
+    document.getElementById("mercaderia-input").addEventListener("input", ajustarTamanoMercaderiaInput);
+    document.getElementById("moneda-input").addEventListener("change", actualizarImportePreview);
+    document.getElementById("guardar-cotizacion").addEventListener("click", guardarCotizacion);
+    document.getElementById("guardar-borrador").addEventListener("click", guardarBorradorExcel);
+    document.getElementById("generar-pdf").addEventListener("click", generarPDF);
+    document.getElementById("borrar-datos").addEventListener("click", borrarDatos);
+    document.getElementById("nav-nueva").addEventListener("click", () => mostrarVista("nueva"));
+    document.getElementById("nav-historial").addEventListener("click", () => mostrarVista("historial"));
+    document.getElementById("actualizar-historial").addEventListener("click", cargarHistorial);
+    document.getElementById("limpiar-filtros-historial").addEventListener("click", () => {
+      document.getElementById("historial-cliente").value = "";
+      document.getElementById("historial-mercaderia").value = "";
+      cargarHistorial();
+    });
+    document.getElementById("historial-cliente").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") cargarHistorial();
+    });
+    document.getElementById("historial-mercaderia").addEventListener("keydown", (event) => {
+      if (event.key === "Enter") cargarHistorial();
+    });
+
+    actualizarImportePreview();
+    actualizarDemoraPreview();
+    document.getElementById("fecha-preview").textContent = fechaCotizacion();
+    ajustarTamanoMercaderiaInput();
+    agregarDetalleManual();
+    actualizarIngresoManual();
+    habilitarAjusteColumnasHistorial();
+    cargarProximaCotizacion();
+
+    cargarListaDesdePostgreSQL("/api/clientes", "clientes", "cliente-input", "cliente-preview");
+    cargarListaDesdePostgreSQL("/api/origenes_destinos", "origenes", "origen-input", "origen-preview");
+    cargarListaDesdePostgreSQL("/api/origenes_destinos", "destinos", "destino-input", "destino-preview");
+    cargarListaDesdePostgreSQL("/api/equipos", "equipos", "equipo-input");
+    cargarListaDesdePostgreSQL("/api/mercaderias", "mercaderias", "mercaderia-input", "mercaderia-preview");
+    cargarListaDesdePostgreSQL("/api/condiciones", "condiciones", "condicion-input", "condicion-preview");
+  </script>
+</body>
+</html>
